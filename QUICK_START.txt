@@ -1,0 +1,158 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    🚀 GUIDE DE DÉMARRAGE RAPIDE 🚀
+                       (5 minutes pour commencer)
+═══════════════════════════════════════════════════════════════════════════════
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  ÉTAPE 1: INSTALLATION (30 secondes)                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+1. Extraire spike_alignment_package.zip
+2. Copier TOUS les fichiers .m dans:
+   
+   C:\Users\thesu\Desktop\Session01\Functions\
+   
+3. C'est tout! ✓
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  ÉTAPE 2: PREMIER TEST (2 minutes)                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Dans MATLAB:
+
+>> run('test_alignment_system.m')
+
+Vous devriez voir:
+  ✓ Data loaded (325 neurons, 288 tones)
+  ✓ Alignment successful (~274 valid trials)
+  ✓ 3 figures créées automatiquement
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  ÉTAPE 3: UTILISATION STANDARD (2 minutes)                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+>> run('main_script_modified.m');
+
+>> aligned_data = align_spikes_to_run_onset(spikeTimes, clusterTable, ...
+      tone_Rise_ts, t_ds, belt_env, -1.5, 1.5);
+
+RÉSULTAT: Structure aligned_data avec tous les spikes alignés sur run onset!
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  ÉTAPE 4: VISUALISER (1 minute)                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+>> plot_aligned_raster_all(aligned_data);        % Vue d'ensemble
+>> plot_aligned_psth(aligned_data);               % Dynamique temporelle
+>> plot_aligned_heatmap(aligned_data);            % Activité population
+>> plot_aligned_raster_single(aligned_data, 42); % Neurone individuel
+
+Chaque commande = 1 figure!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                            🎯 COMMANDES ESSENTIELLES
+═══════════════════════════════════════════════════════════════════════════════
+
+ALIGNER:
+  aligned_data = align_spikes_to_run_onset(spikeTimes, clusterTable, ...
+      tone_Rise_ts, t_ds, belt_env, -1.5, 1.5);
+
+RASTER (tous):
+  plot_aligned_raster_all(aligned_data);
+
+RASTER (un neurone):
+  plot_aligned_raster_single(aligned_data, 42);
+
+PSTH:
+  plot_aligned_psth(aligned_data);
+
+HEATMAP:
+  plot_aligned_heatmap(aligned_data);
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                        ⚡ OPTIONS LES PLUS UTILES
+═══════════════════════════════════════════════════════════════════════════════
+
+FENÊTRE TEMPORELLE:
+  align_spikes_to_run_onset(..., -3, 3)           % -3s à +3s
+
+NEURONES PROFONDS:
+  deep = find(clusterTable.channel_depth >= 2000);
+  plot_aligned_psth(aligned_data, 'neuron_subset', deep);
+
+PSTH NORMALISÉ:
+  plot_aligned_psth(aligned_data, 'normalize', 'zscore');
+
+BINS FINS:
+  plot_aligned_psth(aligned_data, 'bin_size', 0.02);  % 20ms
+
+HEATMAP TRIÉE:
+  plot_aligned_heatmap(aligned_data, 'sort_by', 'peak_time');
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                          📊 INTERPRÉTER LES RÉSULTATS
+═══════════════════════════════════════════════════════════════════════════════
+
+DANS LES FIGURES:
+  • t=0 (ligne rouge)    = Run onset (premier mouvement après tone)
+  • Ligne bleue pointillée = Tone (en moyenne ~1-2s avant run)
+  • Spikes               = Activité neuronale alignée
+
+DONNÉES ATTENDUES:
+  • ~274 trials valides / 288 total (95%)
+  • Latence tone→run: 1-2 secondes moyenne
+  • 325 neurones analysés
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                            🔍 ACCÈS AUX DONNÉES
+═══════════════════════════════════════════════════════════════════════════════
+
+SPIKES D'UN NEURONE:
+  spikes = aligned_data.spikes_aligned{10}{5};    % Neurone 10, trial 5
+
+TRIALS VALIDES:
+  valid = aligned_data.trial_valid;
+
+LATENCES:
+  latencies = aligned_data.latency_tone_to_run(valid);
+  mean(latencies)
+
+MÉTADONNÉES:
+  aligned_data.clusterTable
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                              ❓ BESOIN D'AIDE?
+═══════════════════════════════════════════════════════════════════════════════
+
+1. CHEAT_SHEET.m      → Commandes rapides avec exemples
+2. README.md          → Documentation complète
+3. Code source        → Tout est commenté en détail
+4. test_alignment_system.m → Pour tester l'installation
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                            ✅ CHECKLIST SUCCÈS
+═══════════════════════════════════════════════════════════════════════════════
+
+[ ] Fichiers copiés dans Functions/
+[ ] test_alignment_system.m exécuté sans erreur
+[ ] aligned_data créé avec succès
+[ ] 4 types de figures fonctionnent
+[ ] ~274 trials valides détectés
+[ ] Spikes alignés sur t=0 (run onset)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                        🎓 Vous êtes prêt! Bonnes analyses! 🧠⚡
+
+═══════════════════════════════════════════════════════════════════════════════

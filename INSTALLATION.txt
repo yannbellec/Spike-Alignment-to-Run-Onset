@@ -1,0 +1,226 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                                                     ║
+║          SPIKE ALIGNMENT TO RUN ONSET - PACKAGE COMPLET                                             ║
+║                                                                                                     ║
+║          Aligne les spikes neuronaux sur le premier onset de mouvement                              ║
+║          suivant chaque émission de tone                                                            ║
+║                                                                                                     ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+📦 CONTENU DU PACKAGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ main_script_modified.m           - Script principal (charge données + détection)
+✓ align_spikes_to_run_onset.m      - Fonction d'alignement robuste
+✓ plot_aligned_raster_all.m        - Visualisation: raster tous neurones
+✓ plot_aligned_raster_single.m     - Visualisation: raster un neurone
+✓ plot_aligned_psth.m               - Visualisation: PSTH population
+✓ plot_aligned_heatmap.m            - Visualisation: heatmap neurones×temps
+✓ test_alignment_system.m           - Script de test rapide
+✓ CHEAT_SHEET.m                     - Aide-mémoire avec commandes
+✓ README.md                         - Documentation complète
+
+
+🚀 INSTALLATION (3 ÉTAPES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Extraire le fichier spike_alignment_package.zip
+
+2. Copier TOUS les fichiers .m dans votre dossier Functions:
+   
+   C:\Users\thesu\Desktop\Session01\Functions\
+
+3. Dans MATLAB, exécuter le test:
+   
+   >> run('test_alignment_system.m')
+
+
+✨ UTILISATION ULTRA-RAPIDE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+>> run('main_script_modified.m');
+
+>> aligned_data = align_spikes_to_run_onset(spikeTimes, clusterTable, ...
+      tone_Rise_ts, t_ds, belt_env, -1.5, 1.5);
+
+>> plot_aligned_raster_all(aligned_data);        % Raster tous neurones
+>> plot_aligned_raster_single(aligned_data, 42); % Raster neurone #42
+>> plot_aligned_psth(aligned_data);               % PSTH population
+>> plot_aligned_heatmap(aligned_data);            % Heatmap
+
+
+📊 CE QUE LE SYSTÈME FAIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. DÉTECTION ROBUSTE DU MOUVEMENT
+   • Seuil: 2 cm/s
+   • Mouvement soutenu: ≥200ms
+   • Morphological closing pour éliminer gaps
+   • Validation: 80% échantillons au-dessus seuil
+
+2. ALIGNEMENT DES SPIKES
+   • Pour chaque tone: détecte premier run onset après le tone
+   • Aligne tous les spikes de tous les neurones sur cet événement (t=0)
+   • Exclut trials sans run onset détecté
+   • Fenêtre temporelle configurable (ex: -1.5s à +1.5s)
+
+3. VISUALISATIONS MULTIPLES
+   • Raster plots (tous neurones ou individuels)
+   • PSTH avec smoothing Gaussien
+   • Heatmap avec normalisation et tri flexible
+   • Marqueurs pour tone et run onset
+
+
+🎯 RÉSULTATS ATTENDUS (VOS DONNÉES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Basé sur votre dataset:
+• 325 neurones
+• 288 tones détectés
+• ~274 trials valides attendus (95%)
+• Latence tone→run: ~1-2 secondes (moyenne)
+• Enregistrement: 33 minutes
+
+
+⚙️ PARAMÈTRES PRINCIPAUX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+FENÊTRE TEMPORELLE:
+  time_before = -1.5  (secondes avant run onset)
+  time_after  = +1.5  (secondes après run onset)
+
+DÉTECTION MOUVEMENT (dans align_spikes_to_run_onset.m):
+  speed_thresh = 2      (cm/s)
+  min_duration = 0.2    (secondes)
+
+VISUALISATION:
+  bin_size       = 0.05    (PSTH/heatmap, secondes)
+  smooth_window  = 0.1     (Gaussien, secondes)
+
+
+🔧 PERSONNALISATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MODIFIER LA FENÊTRE:
+  aligned_data = align_spikes_to_run_onset(..., -3, 3);  % -3s à +3s
+
+FILTRER PAR PROFONDEUR:
+  deep = find(clusterTable.channel_depth >= 2000);
+  plot_aligned_psth(aligned_data, 'neuron_subset', deep);
+
+PSTH NORMALISÉ:
+  plot_aligned_psth(aligned_data, 'normalize', 'zscore');
+
+HEATMAP TRIÉE PAR PIC:
+  plot_aligned_heatmap(aligned_data, 'sort_by', 'peak_time');
+
+BINS PLUS FINS (20ms):
+  plot_aligned_psth(aligned_data, 'bin_size', 0.02);
+
+
+📚 DOCUMENTATION COMPLÈTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• README.md - Documentation exhaustive avec tous paramètres
+• CHEAT_SHEET.m - Commandes rapides et exemples
+• Code source - Commenté en détail
+
+
+🐛 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ERREUR: "Index exceeds array bounds"
+→ Vérifier chemins de fichiers dans main_script_modified.m
+
+PEU DE TRIALS VALIDES:
+→ Ajuster speed_thresh et min_duration dans align_spikes_to_run_onset.m
+
+FIGURES LENTES:
+→ Limiter neurones: plot_aligned_raster_all(data, 'neuron_subset', 1:100)
+
+
+💡 CONSEILS PRO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. TOUJOURS commencer par le test:
+   >> run('test_alignment_system.m')
+
+2. Garder CHEAT_SHEET.m ouvert pour référence rapide
+
+3. Sauvegarder aligned_data après alignement:
+   >> save('aligned_data.mat', 'aligned_data');
+
+4. Explorer structure avec:
+   >> fieldnames(aligned_data)
+   >> aligned_data.clusterTable
+
+5. Pour analyses avancées, accéder directement aux données:
+   >> spikes_neuron_10_trial_5 = aligned_data.spikes_aligned{10}{5};
+
+
+📈 WORKFLOW RECOMMANDÉ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Charger et aligner:
+   >> run('main_script_modified.m')
+   >> aligned_data = align_spikes_to_run_onset(...);
+
+2. Vue d'ensemble:
+   >> plot_aligned_heatmap(aligned_data);
+
+3. Dynamique population:
+   >> plot_aligned_psth(aligned_data, 'normalize', 'zscore');
+
+4. Explorer neurones individuels:
+   >> plot_aligned_raster_single(aligned_data, 42);
+
+5. Analyses par région:
+   >> deep = find(clusterTable.channel_depth >= 2000);
+   >> plot_aligned_psth(aligned_data, 'neuron_subset', deep);
+
+
+🎓 STRUCTURE DE aligned_data
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+aligned_data.spikes_aligned{neuron}{trial}  - Spikes relatifs à run onset
+aligned_data.tone_times_rel{trial}          - Temps tone relatif à run
+aligned_data.run_onset_times{trial}         - Temps absolu run onset
+aligned_data.trial_valid(trial)             - Boolean (trial valide?)
+aligned_data.time_window                    - [t_before, t_after]
+aligned_data.n_neurons                      - Nombre neurones
+aligned_data.n_trials                       - Nombre trials total
+aligned_data.n_valid_trials                 - Nombre trials valides
+aligned_data.clusterTable                   - Métadonnées neurones
+aligned_data.latency_tone_to_run(trial)     - Latence tone→run (s)
+
+
+✅ VALIDATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Après installation, vous devriez voir:
+✓ ~274 trials valides sur 288 (95%)
+✓ Latence tone→run: ~1-2s moyenne
+✓ Spikes bien alignés sur t=0 (run onset)
+✓ Marker bleu (tone) avant t=0
+✓ Marker rouge (run) à t=0
+
+
+📞 SUPPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pour questions, bugs ou améliorations:
+• Consulter README.md pour détails
+• Vérifier CHEAT_SHEET.m pour exemples
+• Examiner code source (bien commenté)
+
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                     Bonnes analyses! 🧠⚡📊                                ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+Version: 1.0
+Date: 2025-11-05
+Auteur: Claude (Anthropic)
